@@ -2,93 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Device;
 use Illuminate\Http\Request;
 
 class DeviceController extends Controller
 {
     /**
-     * Menampilkan halaman Device
+     * Menampilkan daftar device khusus untuk pembudidaya yang sedang login.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $deviceData = [
-            'device_name' => 'ESP32-SIMONAT',
-            'status' => 'connected',
+        // Otomatis tandai mati (0) jika alat tidak mengirim data > 2 menit
+        Device::where('status', 1)
+            ->where('updated_at', '<', now()->subMinutes(2))
+            ->update(['status' => 0]);
 
-            // Data monitoring perangkat
-            'ph' => 7.2,
-            'temperature' => 28.5,
-            'turbidity' => 12,
-            'feed_weight' => 2.4,
+        // Filter device yang HANYA dimiliki oleh pembudidaya yang sedang login
+        $query = Device::where('user_id', auth()->id());
 
-            // Status kontrol
-            'pump_status' => 'AKTIF (Auto)',
-            'auto_filter' => true,
-            'auto_feeder' => true,
+        // Fitur Pencarian (Cari berdasarkan Nama Device, Kode, atau Lokasi)
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('device_code', 'like', "%{$search}%")
+                  ->orWhere('lokasi', 'like', "%{$search}%");
+            });
+        }
 
-            // Pengaturan pakan
-            'feed_schedule' => '16:00 WIB',
-            'feed_dose' => 150,
-        ];
+        // Filter Status Device (jika ada)
+        if ($request->filled('status') && $request->status !== 'semua') {
+            $query->where('status', $request->status);
+        }
 
-        return view('device', compact('deviceData'));
-    }
+        $devices = $query->latest()->paginate(10)->withQueryString();
 
-    /**
-     * Kontrol pemberian pakan manual
-     */
-    public function feed(Request $request)
-    {
-        $validated = $request->validate([
-            'target_grams' => 'required|numeric|min:1',
-        ]);
+        // Ringkasan Statistik Device milik pembudidaya ini saja
+        $totalDevice = Device::where('user_id', auth()->id())->count();
+        $deviceHidup = Device::where('user_id', auth()->id())->where('status', 1)->count();
+        $deviceMati  = Device::where('user_id', auth()->id())->where('status', 0)->count();
 
-        $targetGrams = $validated['target_grams'];
-
-        // TODO:
-        // Kirim perintah ke ESP32 melalui MQTT/API
-        // Contoh:
-        // MQTT -> ESP32 -> motor DC / feeder
-
-        return redirect()
-            ->route('device')
-            ->with('success', "Perintah pemberian pakan {$targetGrams} gram berhasil dikirim.");
-    }
-
-    /**
-     * Kontrol mode otomatis pompa filtrasi
-     */
-    public function filter(Request $request)
-    {
-        $validated = $request->validate([
-            'auto_filter' => 'required|boolean',
-        ]);
-
-        $autoFilter = $validated['auto_filter'];
-
-        // TODO:
-        // Kirim status auto filter ke ESP32 melalui MQTT/API
-
-        return redirect()
-            ->route('device')
-            ->with(
-                'success',
-                $autoFilter
-                    ? 'Mode otomatis pompa berhasil diaktifkan.'
-                    : 'Mode otomatis pompa berhasil dinonaktifkan.'
-            );
-    }
-
-    /**
-     * Override manual pompa
-     */
-    public function manualPump()
-    {
-        // TODO:
-        // Kirim perintah ON/OFF pompa ke ESP32 melalui MQTT/API
-
-        return redirect()
-            ->route('device')
-            ->with('success', 'Perintah override manual pompa berhasil dikirim.');
+        return view('pengguna.device', compact(
+            'devices',
+            'totalDevice',
+            'deviceHidup',
+            'deviceMati'
+        ));
     }
 }

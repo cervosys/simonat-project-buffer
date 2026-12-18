@@ -1,0 +1,15 @@
+ide baru website simonat
+pengguna 2 (admin & pengguna)
+
+hak akses admin:
+-login (admin)
+-halaman akun (untuk crud akun pengguna : Kelola username dan password)
+-halaman device (crud untuk penambahan device)
+-halaman monitoring (tampilan sama dengan pengguna)
+-halaman pakan (tampilan sama dengan pengguna)
+
+hak akses pengguna :
+-login (pengguna)
+-halaman monitoring (read data real time sensor)
+-halaman pakan (create sesi jadwal pakan(jam), edit sesi pakan(jam), hapus sesi pakan)
+-halaman device (read data device)

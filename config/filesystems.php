@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // Foto profil disimpan langsung di public/uploads/avatars,
+        // jadi TIDAK perlu `php artisan storage:link`.
+        'avatars' => [
+            'driver' => 'local',
+            'root' => public_path('uploads/avatars'),
+            'url' => '/uploads/avatars',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

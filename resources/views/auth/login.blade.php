@@ -14,12 +14,11 @@
     <!-- Container Utama Split 2 Kolom (satu kolom di HP) -->
     <div class="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col md:flex-row w-full max-w-4xl min-h-[480px] md:h-[500px]">
 
-        <!-- Kolom Kiri: Gambar Akuarium (disembunyikan di HP agar form punya ruang) -->
+        <!-- Kolom Kiri: Gambar Akuarium -->
         <div class="hidden md:block md:w-1/2 relative">
             <img src="{{ asset('img/ikanwp.png') }}"
                 alt="Aquarium"
                 class="w-full h-full object-cover">
-            <!-- Overlay tipis biar gambar makin soft -->
             <div class="absolute inset-0 bg-blue-900/10"></div>
         </div>
 
@@ -29,16 +28,24 @@
             <div class="w-full my-auto max-w-xs py-4 md:py-0">
                 <!-- Logo SIMONAT -->
                 <div class="flex flex-col items-center mb-6 sm:mb-8">
-                    <!-- Gambar Logo dari public/img/ -->
-                    <img src="{{ asset('img/logo-biru.png') }}"
+                    <img src="{{ asset('img/rmv-logobiru.png') }}"
                         alt="Logo SIMONAT"
                         class="w-16 h-16 object-contain mb-2">
 
                     <h1 class="text-2xl font-black text-blue-900 tracking-wider">SIMONAT</h1>
                 </div>
 
-                <!-- Form -->
-                <form action="{{ route('dashboard') }}" method="GET" class="space-y-4 text-left">
+                <!-- Pesan Error / Status -->
+                @if (session('error'))
+                    <div class="mb-4 p-3 text-xs text-red-800 bg-red-100 rounded-lg text-left">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                <!-- Form Login -->
+                <form action="{{ route('login.post') }}" method="POST" class="space-y-4 text-left">
+                    @csrf
+
                     <!-- Input Username -->
                     <div>
                         <label class="block text-xs font-bold text-blue-900 mb-1">Username</label>
@@ -47,9 +54,15 @@
                                 <i class="fa-solid fa-user"></i>
                             </div>
                             <input type="text"
+                                name="username"
+                                value="{{ old('username') }}"
+                                required
                                 placeholder="masukan username anda"
                                 class="w-full min-w-0 px-3 py-2 text-sm text-slate-700 focus:outline-none placeholder-slate-400">
                         </div>
+                        @error('username')
+                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Input Password -->
@@ -60,9 +73,14 @@
                                 <i class="fa-solid fa-lock"></i>
                             </div>
                             <input type="password"
+                                name="password"
+                                required
                                 placeholder="masukan password anda"
                                 class="w-full min-w-0 px-3 py-2 text-sm text-slate-700 focus:outline-none placeholder-slate-400">
                         </div>
+                        @error('password')
+                            <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Tombol Login -->
