@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'iot' => [
+        'key' => env('IOT_API_KEY'),
+    ],
+
 ];
